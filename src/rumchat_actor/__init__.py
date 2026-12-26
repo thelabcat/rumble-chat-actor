@@ -87,11 +87,11 @@ class RumbleChatActor:
         """Cocorum wrapper for livestream data, if we have Live Stream API for the streamer"""
 
         # Don't try to use logged-in operations until ServicePHP is logged in!
-        self.scraper = scraping.Scraper(self.servicephp)
+        self.scraper = self.servicephp.scraper
         """Cocorum data scraper for misc"""
 
         # We have a good session
-        if self.servicephp.session_cookie:
+        if self.servicephp.session_token:
             print("Session token provided - already logged in.")
 
         # We must log in ourselves
@@ -111,7 +111,7 @@ class RumbleChatActor:
                     self.servicephp.username = self.rum_api.username
 
             # Keep trying to log in until we succeed
-            while not self.servicephp.session_cookie:
+            while not self.servicephp.session_token:
                 # Get credentials, or let the user know we have them
                 if not self.servicephp.username:
                     self.servicephp.username = input("Username: ")
@@ -136,6 +136,8 @@ class RumbleChatActor:
             print("Don't know our in-chat username. Discovering...")
             self.scraper.validate_username()
             print(f"Username is `{self.servicephp.username}`.")
+
+        self.username = self.servicephp.username
 
         # Now that we are logged in, get some other data and endpoints
 
@@ -186,6 +188,7 @@ class RumbleChatActor:
         if stream_id:
             self.stream_id, self.stream_id_b10 = utils.base_36_and_10(
                 stream_id)
+            self.stream_id_b36 = self.stream_id
 
             # It is not our livestream or we have no Live Stream API,
             # so LS API functions are not available
@@ -205,6 +208,7 @@ class RumbleChatActor:
             assert self.api_stream, "No stream ID was passed and you are not live"
 
             self.stream_id = self.api_stream.stream_id
+            self.stream_id_b36 = self.api_stream.stream_id_b36
             self.stream_id_b10 = utils.base_36_to_10(self.stream_id)
 
         # Connect to chat
@@ -241,9 +245,6 @@ class RumbleChatActor:
         _, user = self.__send_message(static.Message.bot_prefix + init_message)
         assert utils.is_staff(user), \
             "Actor cannot function without being channel staff"
-
-        # Time that the last message we sent was sent
-        self.last_message_send_time = time.time()
 
         # thread to send messages at timed intervals
         self.sender_thread = threading.Thread(
@@ -325,13 +326,10 @@ class RumbleChatActor:
     def _sender_loop(self):
         """Constantly check our outbox and send any messages in it"""
         while self.keep_running:
-            # We have messages to send and it is time to send one
-            if time.time() - self.last_message_send_time > static.Message.send_cooldown:
-                try:  # Must be nonblocking so we can shut down
-                    self.__send_message(self.outbox.get_nowait())
-                except queue.Empty:
-                    pass
-            time.sleep(0.1)
+            try:  # Must be nonblocking so we can shut down
+                self.__send_message(self.outbox.get_nowait())
+            except queue.Empty:
+                time.sleep(0.1)
 
     def __send_message(self, text):
         """Send a message in chat (no safeties or suffix)
@@ -344,7 +342,6 @@ class RumbleChatActor:
 
         self.__sent_messages_queue.put(text)
 
-        self.last_message_send_time = time.time()
         return self.chat.send_message(text, channel_id=self.channel)
 
     @property
@@ -444,7 +441,7 @@ class RumbleChatActor:
         Args:
             action (callable | object):
                 - Action must be a callable or have an action() attribute.
-                - On run, action will be passed cocorum.ssechat.SSEChatMessage() and this actor instance.
+                - On run, action will be passed cocorum.chatapi.Message and this actor instance.
                 - Action should return a dictionary of action properties (full documentation pending, things like {"deleted" : True})."""
 
         if hasattr(action, "action"):
@@ -491,11 +488,6 @@ class RumbleChatActor:
             self.known_raid_alert_messages.append(message)
             self.raid_action(message, self)
             return
-
-        # If the message is from the same account as us, consider it in message send cooldown
-        if message.user.username == self.username:
-            self.last_message_send_time = max(
-                (self.last_message_send_time, message.time))
 
         # Ignore messages that are in the ignore_users list
         if message.user.username in self.ignore_users:

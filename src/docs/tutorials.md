@@ -56,7 +56,7 @@ def say_hi(message, act_props, actor):
         """Say hi to the user who ran this command
 
     Args:
-        message (cocorum.ChatAPI.Message): The chat message that called us.
+        message (cocorum.chatapi.Message): The chat message that called us.
         act_props (dict): Message action recorded properties."""
         
     #Oh man this is broken, we shouldn't be accessing this globally, see issues #44 and #45
@@ -78,7 +78,7 @@ Once everything is registered, we can start the actor:
 actor.mainloop()
 ```
 
-This should run until you press <kbd>Ctrl</kbd>+<kbd>C</kbd> AND send one last message to stop it from waiting, or just kill the Python process somehow (closing the window for example), or send "!killswitch" in the chat to run the Killswitch command.
+This should run until you press <kbd>Ctrl</kbd>+<kbd>C</kbd>, kill the Python process somehow (closing the window for example), or send "!killswitch" in the chat to run the Killswitch command. Cocorum closes the chat stream from `quit()`, so the actor no longer needs one last chat message to unblock shutdown.
 
 <small>This file is part of Rumble Chat Actor.
 
