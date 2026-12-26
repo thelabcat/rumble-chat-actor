@@ -40,7 +40,7 @@ class ClipUploader():
 
         # Get upload system
         # WARNING: uploadphp is used within thread without mutex!
-        # WARNING: If servicephp is logged in after uploadphp is created, it could modify session_cookie while uploadphp is using it
+        # WARNING: If servicephp is logged in after uploadphp is created, it could modify session_token while uploadphp is using it
         # But, RumChatActor always logs in upon init. So, this is safe, as long as the user doesn't RE-login during operation
         self.uploadphp = uploadphp.UploadPHP(self.actor.servicephp)
 

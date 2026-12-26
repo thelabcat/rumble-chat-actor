@@ -567,7 +567,7 @@ class ClipDownloadingCommand(ChatCommand):
                         quality=quality) + self.m3u8_filename, timeout=static.REQUEST_TIMEOUT)
                 except requests.exceptions.ReadTimeout:
                     print("Timeout for m3u8 playlist download")
-                    download_times.append(static.REQUEST_TIMEOUT + 1)
+                    download_times.append(static.REQUEST_TIMEOUT.read_timeout + 1)
                     continue
 
                 if r1.status_code == 404:
@@ -585,7 +585,7 @@ class ClipDownloadingCommand(ChatCommand):
                         quality=quality) + ts_chunk_names[-1], timeout=static.REQUEST_TIMEOUT)
                 except requests.exceptions.ReadTimeout:
                     print("Timeout for TS chunk download")
-                    download_times.append(static.REQUEST_TIMEOUT + 1)
+                    download_times.append(static.REQUEST_TIMEOUT.read_timeout + 1)
                     continue
                 if r2.status_code != 200 or not r2.content:
                     print("TS chunk download unsuccessful:", r2.status_code)

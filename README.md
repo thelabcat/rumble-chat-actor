@@ -3,8 +3,8 @@ Automatically interact with your Rumble livestream chats.
 
 This project is currently just a Python module. It is fully functional, but you have to install the [Python Programming Language](https://python.org) and write your own little script to inport and use it.
 
-This project requires the following python libraries:
-- [Cocorum](https://pypi.org/project/cocorum/)
+This project requires Python 3.12 or newer, and the following python libraries:
+- [Cocorum](https://pypi.org/project/cocorum/) 3.4.0 or newer
 - [MoviePy](https://pypi.org/project/moviepy)
 - [Requests](https://pypi.org/project/requests)
 - [Talkey](https://pypi.org/project/talkey)

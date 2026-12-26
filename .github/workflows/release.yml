@@ -125,14 +125,24 @@ jobs:
             fi
           done
 
-      # This project has no unit tests yet, so at least make sure the built
-      # wheel installs and imports. Run from outside the checkout so Python
-      # imports the installed package, not the source folder.
+      - name: Install Tk for clip file dialogs
+        run: sudo apt-get update && sudo apt-get install -y python3-tk
+
+      # Make sure the built wheel installs and imports. Run from outside the
+      # checkout so Python imports the installed package, not the source folder.
+      # Cocorum 3.4.0 may not be on PyPI yet, so fall back to GitHub master.
       - name: Smoke test the built wheel
         run: |
+          pip install "cocorum>=3.4.0" || pip install "git+https://github.com/thelabcat/cocorum.git"
           pip install dist/*.whl
           cd "$RUNNER_TEMP"
           python -c 'import rumchat_actor, rumchat_actor.actions, rumchat_actor.commands, rumchat_actor.misc, rumchat_actor.utils, rumchat_actor.static; print("Imported", rumchat_actor.__file__)'
+
+      - name: Run unit tests
+        run: |
+          pip install "cocorum>=3.4.0" || pip install "git+https://github.com/thelabcat/cocorum.git"
+          pip install dist/*.whl
+          python -m unittest discover -s tests -v
 
       - name: Build docs (warnings count as errors)
         run: mkdocs build --strict --config-file src/mkdocs.yml --site-dir "$GITHUB_WORKSPACE/site"

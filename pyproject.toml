@@ -4,16 +4,16 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rumchat_actor"
-version = "3.8.0"
+version = "3.9.0"
 keywords = ["rumble", "chat", "livestream", "bot"]
 authors = [
   { name="Wilbur Jaywright", email="zargulthewizard@outlook.com" },
 ]
 description = "Automatically interact with your Rumble livestream chats."
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.12"
 dependencies = [
-  "cocorum",
+  "cocorum>=3.4.0",
   "moviepy",
   "obsws-python",
   "pygame",

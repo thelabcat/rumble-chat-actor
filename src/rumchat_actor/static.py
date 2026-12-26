@@ -21,27 +21,11 @@ REQUEST_TIMEOUT = cstatic.Delays.request_timeout
 KNOWN_BOTS = ["TheRumbleBot", "RumLiveAlerts"]
 
 
-class Driver:
-    """For the Selenium WebDriver"""
-
-    # How long to wait maximum for a condition to be true in the browser
-    wait_timeout = 13
-
-    # How long it takes for the Rumble Premium banner to pop up
-    premium_banner_delay = 4
-
-    # How often to refresh while waiting for a webpage condition to be met
-    page_refresh_rate = 10
-
-    # default path to a Browsermob Proxy executable
-    browsermob_exe = 'browsermob-proxy'
-
-
 class Message:
     "For chat messages"
 
     # Maximum chat message length
-    max_len = 200
+    max_len = cstatic.Message.max_len
 
     # Message split across multiple lines must not be longer than this
     max_multi_len = 1000
@@ -55,20 +39,11 @@ class Message:
     # Prefix to all actor messages
     bot_prefix = "🤖: "
 
-    # How long to wait between checking if the send button is enabled
-    sendable_check_interval = 0.01
-
-    # How long to wait for the send button to enable
-    sendable_check_timeout = 1
-
     # How long to wait between sending messages
-    send_cooldown = 3
+    send_cooldown = cstatic.Message.send_cooldown
 
     # How commands always start
     command_prefix = "!"
-
-    # Effective max length of a message
-    effective_max_len = max_len - len(bot_prefix)
 
 
 class URI:
@@ -77,31 +52,12 @@ class URI:
     # Rumble base URL
     rumble_base = cstatic.URI.rumble_base
 
-    # Popout chat url. Format with stream_id_b10
-    chat_popout = rumble_base + "/chat/popup/{stream_id_b10}"
-
-    # Rumble user URL. Format with username
-    user_page = rumble_base + "/user/{username}"
-
-    # Rumble channel URL. Format with channel_name
-    channel_page = rumble_base + "/c/{channel_name}"
-
-    # URL of upload page at Rumble
-    upload_page = rumble_base + "/upload.php"
-
     # M3U8 qualities list URL. Format with base 36 stream ID
     m3u8_qualities_list = "https://rumble.com/live-hls-dvr/{stream_id_b36}/playlist.m3u8"
 
 
 class Moderation:
     """For moderation and related tasks"""
-
-    # Levels of mute to discipline a user with, keyed to their HTML menu button class names
-    mute_levels = {
-        "5": "cmi js-btn-mute-current-5",
-        "stream": "cmi js-btn-mute-current",
-        "forever": "cmi js-btn-mute-for-account",
-    }
 
     # Badges of staff chatters
     staff_badges = ["admin", "moderator"]
